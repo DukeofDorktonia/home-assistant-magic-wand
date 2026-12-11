@@ -41,15 +41,3 @@ class MagicWandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 }
             ),
         )
-
-                data=user_input,
-            )
-
-        return self.async_show_form(
-            step_id="user",
-            data_schema=vol.Schema(
-                {
-                    vol.Required("name", default="Magic Wand"): str,
-                }
-            ),
-        )
