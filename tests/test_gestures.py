@@ -1,56 +1,68 @@
 
-"""Tests for Magic Wand gesture recognition thresholds."""
+"""Tests for the Magic Wand's actual gesture recognizer."""
 
+import importlib.util
 import unittest
+from pathlib import Path
 
+# Load the recognizer directly so tests do not need Home Assistant installed.
+GESTURE_PATH = (
+    Path(__file__).parents[1]
+    / "custom_components"
+    / "magic_wand"
+    / "gesture.py"
+)
 
-def recognize_gesture(gyro_x, gyro_z):
-    """Recognize a gesture using the current Magic Wand thresholds."""
-    if gyro_x is None or gyro_z is None:
-        return None
+spec = importlib.util.spec_from_file_location(
+    "magic_wand_gesture", GESTURE_PATH
+)
+if spec is None or spec.loader is None:
+    raise ImportError("Could not load the Magic Wand gesture recognizer")
 
-    if abs(gyro_x) < 100 and abs(gyro_z) < 100:
-        return None
-
-    if gyro_x < -170:
-        return "up"
-    if gyro_x > 200:
-        return "down"
-    if gyro_z > 200:
-        return "left"
-    if gyro_z < -170:
-        return "right"
-
-    return None
+gesture_module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gesture_module)
+GestureRecognizer = gesture_module.GestureRecognizer
 
 
 class TestMagicWandGestures(unittest.TestCase):
-    """Test the four directional gestures."""
+    """Test gesture recognition and re-arming."""
 
     def test_up(self):
-        self.assertEqual(recognize_gesture(-180, 0), "up")
+        self.assertEqual(GestureRecognizer().recognize(-180, 0), "up")
 
     def test_down(self):
-        self.assertEqual(recognize_gesture(210, 0), "down")
+        self.assertEqual(GestureRecognizer().recognize(210, 0), "down")
 
     def test_left(self):
-        self.assertEqual(recognize_gesture(0, 210), "left")
+        self.assertEqual(GestureRecognizer().recognize(0, 210), "left")
 
     def test_right(self):
-        self.assertEqual(recognize_gesture(0, -180), "right")
+        self.assertEqual(GestureRecognizer().recognize(0, -180), "right")
 
     def test_neutral_reading(self):
-        self.assertIsNone(recognize_gesture(0, 0))
+        self.assertIsNone(GestureRecognizer().recognize(0, 0))
 
-    def test_missing_sensor_reading(self):
-        self.assertIsNone(recognize_gesture(None, 0))
-        self.assertIsNone(recognize_gesture(0, None))
+    def test_missing_sensor_readings(self):
+        recognizer = GestureRecognizer()
+        self.assertIsNone(recognizer.recognize(None, 0))
+        self.assertIsNone(recognizer.recognize(0, None))
 
     def test_threshold_boundaries(self):
-        self.assertIsNone(recognize_gesture(-170, 0))
-        self.assertIsNone(recognize_gesture(200, 0))
-        self.assertIsNone(recognize_gesture(0, 200))
-        self.assertIsNone(recognize_gesture(0, -170))
+        recognizer = GestureRecognizer()
+        self.assertIsNone(recognizer.recognize(-170, 0))
+        self.assertIsNone(recognizer.recognize(200, 0))
+        self.assertIsNone(recognizer.recognize(0, 200))
+        self.assertIsNone(recognizer.recognize(0, -170))
+
+    def test_repeated_gesture_requires_neutral(self):
+        recognizer = GestureRecognizer()
+
+        self.assertEqual(recognizer.recognize(-180, 0), "up")
+        self.assertIsNone(recognizer.recognize(-180, 0))
+
+        # Returning both axes to neutral allows another gesture.
+        self.assertIsNone(recognizer.recognize(0, 0))
+        self.assertEqual(recognizer.recognize(210, 0), "down")
 
 
 if __name__ == "__main__":
