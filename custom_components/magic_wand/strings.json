@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Magic Wand",
+        "description": "Set up your Home Assistant Magic Wand."
+      }
+    },
+    "abort": {
+      "already_configured": "Magic Wand is already configured."
+    }
+  }
+}
