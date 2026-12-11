@@ -1,64 +1,74 @@
-# home-assistant-magic-wand
-Home Assistant Magic Wand 🪄
+# Home Assistant Magic Wand 🪄
 
-An open-source project exploring how to control Home Assistant using a magic wand and motion gestures.
+An open-source project exploring motion-controlled smart homes using a magic wand and Home Assistant.
 
-Project Goals
+The goal is to make controlling a smart home feel a little more magical, while keeping setup simple and allowing users to choose what each gesture does.
 
-The goal is to make controlling a smart home feel a little more magical.
+## Project Goals
 
-Control Home Assistant devices using wand gestures.
+- Recognize wand movements using motion sensors.
+- Integrate with Home Assistant using a native custom integration.
+- Allow users to select their own gyro sensor entities.
+- Expose gestures so users can create their own automations.
+- Avoid hardcoding lights, switches, or other devices into the integration.
+- Explore HACS support for easier installation.
+- Keep processing local within Home Assistant wherever possible.
 
-Use ESP32 hardware and motion sensors for gesture recognition.
+## Hardware
 
-Detect the wand over Bluetooth.
+The current prototype uses:
 
-Create a simple, reliable Home Assistant integration.
+- ESP32-WROOM-32 development board
+- MPU6050 accelerometer and gyroscope
+- Bluetooth-enabled magic wand
+- Home Assistant running on a Raspberry Pi 5
 
-Eventually make installation as easy as adding an integration through Settings → Devices & Services.
+The ESP32 supplies motion readings. Home Assistant interprets the readings to recognize gestures.
 
-Hardware
+## Supported Gestures
 
-Current prototype:
+The current prototype uses gyro X and gyro Z readings to identify four directions.
 
-ESP32-WROOM-32 development board
+| Gesture | Detection rule |
+|---|---|
+| Up | Gyro X below -170 |
+| Down | Gyro X above 200 |
+| Left | Gyro Z above 200 |
+| Right | Gyro Z below -170 |
 
-MPU6050 accelerometer and gyroscope
+These thresholds are based on the current working prototype and may need adjustment for other hardware or wand configurations.
 
-Bluetooth-enabled magic wand
+## Integration Design
 
-Home Assistant running on a Raspberry Pi 5
+The planned setup flow allows users to select their own gyro X and gyro Z sensor entities.
 
-Working Gestures
+The integration is designed to emit a Home Assistant event named `magic_wand_gesture`, with a `gesture` value of `up`, `down`, `left`, or `right`.
 
-The current prototype recognizes:
+Users will be able to decide what happens when a gesture is detected by creating their own Home Assistant automations.
 
-Wave up/down: turn a light on.
+For example, a user could assign one gesture to lighting, another to music, or another to a different smart-home action.
 
-Wave left/right: turn a light off.
+## Development Status
 
-Development Roadmap
+**Early development — not ready for general installation.**
 
-Document the working hardware and prototype.
+The GitHub repository currently contains an initial integration structure and prototype gesture-recognition code. The code has not yet been validated through a complete Home Assistant installation and testing process.
 
-Improve wand detection and gesture reliability.
+Future work includes:
 
-Connect wand events to Home Assistant.
+- Validate the integration manifest and configuration flow.
+- Test gesture recognition and duplicate-trigger prevention.
+- Improve sensor selection and error handling.
+- Test setup and removal through Home Assistant.
+- Add user-friendly gesture entities or event-based automation guidance.
+- Prepare for HACS distribution.
+- Improve wand detection and reliability.
+- Design a compact wand enclosure.
 
-Develop a native Home Assistant integration.
+## Contributing
 
-Explore HACS support for easier installation.
+Suggestions, testing, documentation improvements, and ideas are welcome.
 
-Design a compact wand enclosure.
-
-Status
-
-Early development. The prototype demonstrates basic gesture-controlled lighting. Hardware, software, and installation methods may change as development progresses.
-
-Contributing
-
-Suggestions, testing, and ideas are welcome.
-
-License
+## License
 
 This project is licensed under the MIT License.
