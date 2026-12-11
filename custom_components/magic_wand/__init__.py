@@ -18,7 +18,8 @@ async def async_setup_entry(
     gyro_x_entity = entry.data["gyro_x_entity"]
     gyro_z_entity = entry.data["gyro_z_entity"]
 
-    armed = False
+    # Allow the first gesture to be recognized immediately.
+    armed = True
 
     @callback
     def read_axis(entity_id: str) -> float | None:
@@ -43,7 +44,7 @@ async def async_setup_entry(
         if x is None or z is None:
             return
 
-        # Rearm only after both axes return to neutral.
+        # Rearm after both axes return to neutral.
         if abs(x) < NEUTRAL_LIMIT and abs(z) < NEUTRAL_LIMIT:
             armed = True
             return
