@@ -1,0 +1,18 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Magic Wand",
+        "description": "Select the gyro sensors used by your wand.",
+        "data": {
+          "name": "Name",
+          "gyro_x_entity": "Gyroscope X sensor",
+          "gyro_z_entity": "Gyroscope Z sensor"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Magic Wand is already configured."
+    }
+  }
+}
