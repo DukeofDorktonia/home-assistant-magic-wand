@@ -1,0 +1,10 @@
+{
+  "domain": "magic_wand",
+  "name": "Magic Wand",
+  "codeowners": ["@DukeofDorktonia"],
+  "config_flow": true,
+  "documentation": "https://github.com/DukeofDorktonia/home-assistant-magic-wand",
+  "issue_tracker": "https://github.com/DukeofDorktonia/home-assistant-magic-wand/issues",
+  "version": "0.1.0",
+  "integration_type": "device"
+}
