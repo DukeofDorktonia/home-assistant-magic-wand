@@ -1,7 +1,7 @@
-"""Ho"""Home Assistant Magic Wand integration."""
+"""Home Assistant Magic Wand integration."""
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.event import async_track_state_change_event
 
 DOMAIN = "magic_wand"
@@ -20,6 +20,7 @@ async def async_setup_entry(
 
     armed = False
 
+    @callback
     def read_axis(entity_id: str) -> float | None:
         """Read a numeric sensor value."""
         state = hass.states.get(entity_id)
@@ -31,6 +32,7 @@ async def async_setup_entry(
         except (ValueError, TypeError):
             return None
 
+    @callback
     def handle_sensor_change(event: Event) -> None:
         """Recognize gestures from gyro sensor readings."""
         nonlocal armed
@@ -41,8 +43,7 @@ async def async_setup_entry(
         if x is None or z is None:
             return
 
-        # Require both axes to return to neutral before
-        # another gesture can be recognized.
+        # Rearm only after both axes return to neutral.
         if abs(x) < NEUTRAL_LIMIT and abs(z) < NEUTRAL_LIMIT:
             armed = True
             return
