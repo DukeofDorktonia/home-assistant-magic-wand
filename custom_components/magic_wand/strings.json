@@ -3,7 +3,12 @@
     "step": {
       "user": {
         "title": "Magic Wand",
-        "description": "Set up your Home Assistant Magic Wand."
+        "description": "Select the gyro sensors used by your wand.",
+        "data": {
+          "name": "Name",
+          "gyro_x_entity": "Gyroscope X sensor",
+          "gyro_z_entity": "Gyroscope Z sensor"
+        }
       }
     },
     "abort": {
@@ -11,3 +16,7 @@
     }
   }
 }
+
+
+
+4. Commit the change with the message Add
