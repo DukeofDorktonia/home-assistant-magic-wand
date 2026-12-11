@@ -15,11 +15,22 @@ class MagicWandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         """Show the initial setup form."""
+        errors = {}
+
         if user_input is not None:
-            return self.async_create_entry(
-                title=user_input["name"],
-                data=user_input,
-            )
+            gyro_x = user_input["gyro_x_entity"]
+            gyro_z = user_input["gyro_z_entity"]
+
+            if gyro_x == gyro_z:
+                errors["base"] = "same_sensor"
+            else:
+                await self.async_set_unique_id(f"{gyro_x}|{gyro_z}")
+                self._abort_if_unique_id_configured()
+
+                return self.async_create_entry(
+                    title=user_input["name"],
+                    data=user_input,
+                )
 
         return self.async_show_form(
             step_id="user",
@@ -40,4 +51,5 @@ class MagicWandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                 }
             ),
+            errors=errors,
         )
