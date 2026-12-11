@@ -11,8 +11,11 @@
         }
       }
     },
+    "error": {
+      "same_sensor": "Choose two different sensors for the X and Z axes."
+    },
     "abort": {
-      "already_configured": "Magic Wand is already configured."
+      "already_configured": "This pair of gyro sensors is already configured."
     }
   }
 }
