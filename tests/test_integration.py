@@ -1,11 +1,10 @@
 
-
 """Integration tests for the Home Assistant Magic Wand."""
 
 import pytest
 
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 
 @pytest.mark.asyncio
@@ -34,6 +33,19 @@ async def test_sensor_change_fires_gesture_event(hass: HomeAssistant):
         "magic_wand_gesture",
         lambda event: events.append(event.data),
     )
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    hass.states.async_set(gyro_x_entity, "-180")
+    await hass.async_block_till_done()
+
+    assert len(events) == 1
+    assert events[0]["gesture"] == "up"
+    assert events[0]["gyro_x"] == -180.0
+    assert events[0]["gyro_z"] == 0.0
+    assert events[0]["config_entry_id"] == entry.entry_id
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
 
     assert await hass.config_entries.async_setup(entry.entry_id)
 
