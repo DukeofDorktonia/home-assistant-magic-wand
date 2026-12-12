@@ -1,4 +1,5 @@
 
+
 """Tests for the Magic Wand's actual gesture recognizer."""
 
 import importlib.util
@@ -58,9 +59,27 @@ class TestMagicWandGestures(unittest.TestCase):
         recognizer = GestureRecognizer()
 
         self.assertEqual(recognizer.recognize(-180, 0), "up")
+
+        # Holding the same tilt must not trigger another gesture.
         self.assertIsNone(recognizer.recognize(-180, 0))
 
         # Returning both axes to neutral allows another gesture.
+        self.assertIsNone(recognizer.recognize(0, 0))
+        self.assertEqual(recognizer.recognize(210, 0), "down")
+
+    def test_missing_readings_do_not_rearm(self):
+        recognizer = GestureRecognizer()
+
+        self.assertEqual(recognizer.recognize(-180, 0), "up")
+
+        # Missing readings must not re-arm the recognizer.
+        self.assertIsNone(recognizer.recognize(None, 0))
+        self.assertIsNone(recognizer.recognize(0, None))
+
+        # Another gesture must not trigger until genuine neutral readings.
+        self.assertIsNone(recognizer.recognize(210, 0))
+
+        # Genuine neutral readings re-arm the recognizer.
         self.assertIsNone(recognizer.recognize(0, 0))
         self.assertEqual(recognizer.recognize(210, 0), "down")
 
