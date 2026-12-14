@@ -1,8 +1,8 @@
+
 gesture_detected:
   fields:
     gesture:
       name: Gesture
-      description: Choose which wand movement should trigger the automation.
       required: true
       selector:
         select:
