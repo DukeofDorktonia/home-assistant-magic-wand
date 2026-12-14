@@ -2,7 +2,6 @@
 gesture_detected:
   fields:
     gesture:
-      name: Gesture
       required: true
       selector:
         select:
