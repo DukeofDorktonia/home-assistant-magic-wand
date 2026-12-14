@@ -1,3 +1,4 @@
+
 {
   "config": {
     "step": {
@@ -11,11 +12,23 @@
         }
       }
     },
-    "error": {
-      "same_sensor": "Choose two different sensors for the X and Z axes."
-    },
     "abort": {
-      "already_configured": "This pair of gyro sensors is already configured."
+      "already_configured": "Magic Wand is already configured."
+    },
+    "error": {
+      "same_sensor": "Select two different gyro sensors."
+    }
+  },
+  "triggers": {
+    "gesture_detected": {
+      "name": "Gesture detected",
+      "description": "Trigger an automation when the wand makes a selected gesture.",
+      "fields": {
+        "gesture": {
+          "name": "Gesture",
+          "description": "Choose the wand movement that triggers the automation."
+        }
+      }
     }
   }
 }
