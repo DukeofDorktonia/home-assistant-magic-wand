@@ -1,3 +1,4 @@
+
 """Tests for the Magic Wand automation trigger."""
 
 from unittest.mock import Mock
@@ -6,6 +7,7 @@ import pytest
 
 from homeassistant.const import CONF_OPTIONS
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.trigger import TriggerConfig
 
 from custom_components.magic_wand.trigger import (
     EVENT_GESTURE,
@@ -36,7 +38,7 @@ async def test_validate_config_accepts_valid_gestures(hass: HomeAssistant):
 
 @pytest.mark.asyncio
 async def test_validate_config_rejects_invalid_gesture(hass: HomeAssistant):
-    """Test invalid gesture configurations are rejected."""
+    """Test invalid gesture configurations."""
     with pytest.raises(Exception):
         await GestureDetectedTrigger.async_validate_config(
             hass, {CONF_OPTIONS: {"gesture": "diagonal"}}
@@ -46,7 +48,7 @@ async def test_validate_config_rejects_invalid_gesture(hass: HomeAssistant):
 @pytest.mark.asyncio
 async def test_trigger_runs_only_for_matching_gesture(hass: HomeAssistant):
     """Test matching events run the action and other gestures are ignored."""
-    config = {CONF_OPTIONS: {"gesture": "up"}}
+    config = TriggerConfig(options={"gesture": "up"})
     trigger = GestureDetectedTrigger(hass, config)
     run_action = Mock()
 
@@ -71,7 +73,8 @@ async def test_trigger_runs_only_for_matching_gesture(hass: HomeAssistant):
 async def test_trigger_ignores_event_without_gesture(hass: HomeAssistant):
     """Test events without a gesture are ignored."""
     trigger = GestureDetectedTrigger(
-        hass, {CONF_OPTIONS: {"gesture": "left"}}
+        hass,
+        TriggerConfig(options={"gesture": "left"}),
     )
     run_action = Mock()
 
