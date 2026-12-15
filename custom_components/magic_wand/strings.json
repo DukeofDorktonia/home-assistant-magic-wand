@@ -9,6 +9,11 @@
           "name": "Name",
           "gyro_x_entity": "Gyroscope X sensor",
           "gyro_z_entity": "Gyroscope Z sensor"
+        },
+        "data_description": {
+          "name": "Enter a name to identify this Magic Wand in Home Assistant.",
+          "gyro_x_entity": "Select the sensor that reports rotation around the X axis.",
+          "gyro_z_entity": "Select the sensor that reports rotation around the Z axis."
         }
       }
     },
