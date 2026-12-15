@@ -1,88 +1,80 @@
-"""Tests for the Magic Wand automation trigger."""
 
-from unittest.mock import Mock
+"""Triggers for the Home Assistant Magic Wand integration."""
 
-import pytest
+from typing import cast, override
+
+import probatio
 
 from homeassistant.const import CONF_OPTIONS
-from homeassistant.core import HomeAssistant
-from pytest_homeassistant.common import MockConfigEntry
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.helpers.trigger import (
+    Trigger,
+    TriggerActionRunner,
+    TriggerConfig,
+    TriggerNotTriggeredReporter,
+)
+from homeassistant.helpers.typing import ConfigType
 
-from custom_components.magic_wand import async_setup_entry
-from custom_components.magic_wand.trigger import (
-    EVENT_GESTURE,
-    GestureDetectedTrigger,
-    async_get_triggers,
+EVENT_GESTURE = "magic_wand_gesture"
+GESTURES = {"up", "down", "left", "right"}
+
+CONFIG_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(CONF_OPTIONS): probatio.Schema(
+            {
+                probatio.Required("gesture"): probatio.In(GESTURES),
+            }
+        )
+    }
 )
 
 
-@pytest.mark.asyncio
-async def test_async_get_triggers(hass: HomeAssistant):
-    """Test the integration exposes its gesture trigger."""
-    triggers = await async_get_triggers(hass)
+class GestureDetectedTrigger(Trigger):
+    """Trigger when a selected Magic Wand gesture is detected."""
 
-    assert "gesture_detected" in triggers
-    assert triggers["gesture_detected"] is GestureDetectedTrigger
+    @classmethod
+    @override
+    async def async_validate_config(
+        cls, hass: HomeAssistant, config: ConfigType
+    ) -> ConfigType:
+        """Validate the trigger configuration."""
+        return cast(ConfigType, CONFIG_SCHEMA(config))
 
+    def __init__(self, hass: HomeAssistant, config: TriggerConfig) -> None:
+        """Initialize the gesture trigger."""
+        super().__init__(hass, config)
+        assert config.options is not None
+        self._gesture = config.options["gesture"]
 
-@pytest.mark.asyncio
-async def test_validate_config_accepts_valid_gestures(hass: HomeAssistant):
-    """Test valid gesture configurations."""
-    for gesture in ("up", "down", "left", "right"):
-        config = {CONF_OPTIONS: {"gesture": gesture}}
-        validated = await GestureDetectedTrigger.async_validate_config(
-            hass, config
-        )
-        assert validated == config
+    @override
+    async def async_attach_runner(
+        self,
+        run_action: TriggerActionRunner,
+        did_not_trigger: TriggerNotTriggeredReporter | None = None,
+    ) -> CALLBACK_TYPE:
+        """Listen for matching Magic Wand gesture events."""
 
+        @callback
+        def handle_event(event: Event) -> None:
+            """Run the automation when the selected gesture occurs."""
+            if event.data.get("gesture") != self._gesture:
+                return
 
-@pytest.mark.asyncio
-async def test_validate_config_rejects_invalid_gesture(hass: HomeAssistant):
-    """Test invalid gesture configurations are rejected."""
-    with pytest.raises(Exception):
-        await GestureDetectedTrigger.async_validate_config(
-            hass, {CONF_OPTIONS: {"gesture": "diagonal"}}
-        )
+            run_action(
+                {"gesture": self._gesture},
+                f"Magic Wand {self._gesture} gesture",
+            )
 
-
-@pytest.mark.asyncio
-async def test_trigger_runs_only_for_matching_gesture(hass: HomeAssistant):
-    """Test matching events run the action and other gestures are ignored."""
-    config = {
-        CONF_OPTIONS: {"gesture": "up"},
-    }
-    trigger = GestureDetectedTrigger(hass, config)
-    run_action = Mock()
-
-    unsubscribe = await trigger.async_attach_runner(run_action)
-    try:
-        hass.bus.async_fire(EVENT_GESTURE, {"gesture": "down"})
-        await hass.async_block_till_done()
-        run_action.assert_not_called()
-
-        hass.bus.async_fire(EVENT_GESTURE, {"gesture": "up"})
-        await hass.async_block_till_done()
-
-        run_action.assert_called_once_with(
-            {"gesture": "up"},
-            "Magic Wand up gesture",
-        )
-    finally:
-        unsubscribe()
+        return self._hass.bus.async_listen(EVENT_GESTURE, handle_event)
 
 
-@pytest.mark.asyncio
-async def test_trigger_ignores_event_without_gesture(hass: HomeAssistant):
-    """Test events without a gesture are ignored."""
-    trigger = GestureDetectedTrigger(
-        hass, {CONF_OPTIONS: {"gesture": "left"}}
-    )
-    run_action = Mock()
+TRIGGERS: dict[str, type[Trigger]] = {
+    "gesture_detected": GestureDetectedTrigger,
+}
 
-    unsubscribe = await trigger.async_attach_runner(run_action)
-    try:
-        hass.bus.async_fire(EVENT_GESTURE, {})
-        await hass.async_block_till_done()
-        run_action.assert_not_called()
-    finally:
-        unsubscribe()
+
+async def async_get_triggers(
+    hass: HomeAssistant,
+) -> dict[str, type[Trigger]]:
+    """Return the triggers provided by the Magic Wand integration."""
+    return TRIGGERS
