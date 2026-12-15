@@ -1,3 +1,4 @@
+
 """Home Assistant Magic Wand integration."""
 
 from homeassistant.config_entries import ConfigEntry
@@ -9,15 +10,19 @@ from .gesture import GestureRecognizer
 DOMAIN = "magic_wand"
 EVENT_GESTURE = "magic_wand_gesture"
 
+type MagicWandConfigEntry = ConfigEntry[GestureRecognizer]
+
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry
+    hass: HomeAssistant, entry: MagicWandConfigEntry
 ) -> bool:
     """Set up the Magic Wand gesture listener."""
 
     gyro_x_entity = entry.data["gyro_x_entity"]
     gyro_z_entity = entry.data["gyro_z_entity"]
-    recognizer = GestureRecognizer()
+
+    entry.runtime_data = GestureRecognizer()
+    recognizer = entry.runtime_data
 
     @callback
     def read_axis(entity_id: str) -> float | None:
@@ -63,7 +68,7 @@ async def async_setup_entry(
 
 
 async def async_unload_entry(
-    hass: HomeAssistant, entry: ConfigEntry
+    hass: HomeAssistant, entry: MagicWandConfigEntry
 ) -> bool:
     """Unload the Magic Wand integration."""
     return True
