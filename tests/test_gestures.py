@@ -1,28 +1,8 @@
-
-
 """Tests for the Magic Wand's actual gesture recognizer."""
 
-import importlib.util
 import unittest
-from pathlib import Path
 
-# Load the recognizer directly so tests do not need Home Assistant installed.
-GESTURE_PATH = (
-    Path(__file__).parents[1]
-    / "custom_components"
-    / "magic_wand"
-    / "gesture.py"
-)
-
-spec = importlib.util.spec_from_file_location(
-    "magic_wand_gesture", GESTURE_PATH
-)
-if spec is None or spec.loader is None:
-    raise ImportError("Could not load the Magic Wand gesture recognizer")
-
-gesture_module = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gesture_module)
-GestureRecognizer = gesture_module.GestureRecognizer
+from custom_components.magic_wand.gesture import GestureRecognizer
 
 
 class TestMagicWandGestures(unittest.TestCase):
