@@ -1,4 +1,5 @@
 
+
 """Tests for the Magic Wand automation trigger."""
 
 from unittest.mock import Mock
@@ -48,7 +49,10 @@ async def test_validate_config_rejects_invalid_gesture(hass: HomeAssistant):
 @pytest.mark.asyncio
 async def test_trigger_runs_only_for_matching_gesture(hass: HomeAssistant):
     """Test matching events run the action and other gestures are ignored."""
-    config = TriggerConfig(options={"gesture": "up"})
+    config = TriggerConfig(
+        key="test_up",
+        options={"gesture": "up"},
+    )
     trigger = GestureDetectedTrigger(hass, config)
     run_action = Mock()
 
@@ -74,7 +78,10 @@ async def test_trigger_ignores_event_without_gesture(hass: HomeAssistant):
     """Test events without a gesture are ignored."""
     trigger = GestureDetectedTrigger(
         hass,
-        TriggerConfig(options={"gesture": "left"}),
+        TriggerConfig(
+            key="test_left",
+            options={"gesture": "left"},
+        ),
     )
     run_action = Mock()
 
