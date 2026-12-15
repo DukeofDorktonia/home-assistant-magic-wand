@@ -1,3 +1,4 @@
+
 # Home Assistant Magic Wand 🪄
 
 An open-source project exploring motion-controlled smart homes using a magic wand and Home Assistant.
@@ -24,6 +25,8 @@ The current prototype uses:
 - Home Assistant running on a Raspberry Pi 5
 
 The ESP32 supplies motion readings through sensor entities in Home Assistant. The Magic Wand integration uses the selected gyroscope sensors to recognize gestures and make them available to automations.
+
+**Important:** This integration does not install or configure ESP32 firmware. Motion sensor entities must already be available in Home Assistant before configuring the integration.
 
 ## Supported Gestures
 
@@ -52,6 +55,45 @@ Users can decide what happens when a gesture is detected by creating their own H
 
 For example, users could assign gestures to lighting, music playback, switches, or other Home Assistant actions.
 
+## Installation
+
+**Development prototype — manual installation only. HACS installation is not currently available.**
+
+### Requirements
+
+- A working Home Assistant installation.
+- The Magic Wand integration files from this repository.
+- Gyroscope X and Z sensor entities already available in Home Assistant.
+- A compatible motion-sensor setup that supplies readings to those entities.
+
+### Manual installation
+
+1. Open your Home Assistant configuration directory. This is the directory containing `configuration.yaml`.
+2. If it does not already exist, create a directory named `custom_components`.
+3. Inside `custom_components`, create a directory named `magic_wand`.
+4. Copy the contents of this repository's `custom_components/magic_wand` directory into that new `magic_wand` directory. Preserve the included files and the `translations` subdirectory.
+5. Restart Home Assistant.
+6. In Home Assistant, go to **Settings → Devices & services**.
+7. Select **Add integration** and search for **Magic Wand**.
+8. Follow the setup form to select the gyroscope X and Z sensor entities used by your wand.
+9. Create an automation and select the **Gesture detected** trigger. Choose Up, Down, Left, or Right, then configure the desired action.
+
+The ESP32 firmware and sensor setup are separate from this integration and must be configured independently.
+
+These instructions are for the current development version. Installation procedures may change as the project matures.
+
+## Removal
+
+To remove the Magic Wand integration:
+
+1. In Home Assistant, go to **Settings → Devices & services**.
+2. Find the Magic Wand integration and open its menu.
+3. Select **Delete** or **Remove**, if available, and confirm.
+4. Remove the `custom_components/magic_wand` directory from your Home Assistant configuration directory.
+5. Restart Home Assistant.
+
+Review your automations before removing the integration. Delete or update any automations that use the Magic Wand's **Gesture detected** trigger. Removing the integration does not automatically remove the ESP32 firmware or other sensor integrations.
+
 ## Development Status
 
 **Working prototype — early development; not yet ready for general installation.**
@@ -74,7 +116,7 @@ Further work is needed before recommending general installation.
 - Expand automated testing and edge-case coverage.
 - Improve sensor validation, error handling, and setup guidance.
 - Test configuration, reload, and removal behavior.
-- Improve documentation and installation instructions.
+- Continue improving documentation and installation instructions.
 - Evaluate HACS distribution.
 - Improve gesture reliability across different hardware and movement styles.
 - Design a compact wand enclosure and explore portable power options.
