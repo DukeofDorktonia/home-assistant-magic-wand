@@ -1,4 +1,3 @@
-
 pytest-homeassistant
 pytest-asyncio
-
+pytest-cov
