@@ -117,7 +117,7 @@ Further work is needed before recommending general installation.
 - Improve sensor validation, error handling, and setup guidance.
 - Test configuration, reload, and removal behavior.
 - Continue improving documentation and installation instructions.
-- Evaluate HACS distribution.
+- Submit the repository for HACS default-catalog review and address any reviewer feedback.
 - Improve gesture reliability across different hardware and movement styles.
 - Design a compact wand enclosure and explore portable power options.
 
