@@ -96,7 +96,7 @@ Review your automations before removing the integration. Delete or update any au
 
 ## Development Status
 
-**Working prototype — early development; not yet ready for general installation.**
+Working development milestone — released as v0.1.0. The integration has been tested with a physical ESP32 + MPU6050 wand and Home Assistant. HACS default-catalog inclusion and official Home Assistant integration inclusion have not yet been approved.
 
 The integration has been loaded and tested in a working Home Assistant environment with the physical ESP32 and MPU6050 prototype.
 
